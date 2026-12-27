@@ -347,6 +347,52 @@
     .price-filter input { width:90px; }
     @media (max-width: 640px) { .qv-wrap { grid-template-columns:1fr; } .toolbar { grid-template-columns:1fr; } .product-media { aspect-ratio:1; } }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    /* ظبط الموبايل */
+    html, body { max-width: 100%; overflow-x: clip; }
+    main, section, .toolbar, .toolbar > *, .trust-bar, .hero-card { min-width: 0; max-width: 100%; }
+    @media (max-width: 640px) {
+      header * { min-width: 0; }
+      header > *, header > * > * { flex-wrap: wrap; justify-content: center; gap: 8px; }
+      header button { padding: 7px 10px; font-size: .8rem; }
+      .hero-card.img-only { aspect-ratio: auto; display: block; min-height: 0; padding: 0; background-image: none !important; }
+      .hero-card.img-only > .hero-btn { display: block; width: auto; margin: 8px auto; padding: 8px 14px; font-size: .84rem; }
+      .hero-card.img-only::after { content: ""; display: block; width: 100%; aspect-ratio: 2.6; background: var(--banner) center / contain no-repeat; order: -1; }
+      .hero-card.img-only { display: flex; flex-direction: column; }
+      .hero-card.img-only > .hero-btn { align-self: center; }
+      .toolbar { grid-template-columns: minmax(0, 1fr) !important; }
+      .price-filter { min-width: 0; }
+      .price-filter input { flex: 1 1 0; width: 0; min-width: 0; }
+      .hero-card.img-only { gap: 0; }
+    }
+    /* ===== الوضع الليلي والثيمات ===== */
+    :root { --header-bg: rgba(255,255,255,.94); --ann-bg: #111216; --ann-ink: #e9c873; --btn-ink: #33290a; }
+    html[data-theme="dark"] { --bg-page:#14171c; --bg-card:#1d2128; --bg-soft:#262b34; --ink-main:#eef0f3; --ink-muted:#a7afbb; --border:#323945; --header-bg:rgba(24,27,33,.95); --accent-soft:#2c2a1e; --accent-dark:#e7c867; --loy-soft:#231f33; --loy-border:#3b3560; --loy-ink:#eceaff; }
+    html[data-theme="dark"] .modal-box, html[data-theme="dark"] .drawer-panel { background: var(--bg-card); color: var(--ink-main); }
+    html[data-theme="dark"] .input-field, html[data-theme="dark"] .select-field, html[data-theme="dark"] .textarea-field, html[data-theme="dark"] .btn-outline { background: var(--bg-soft); color: var(--ink-main); border-color: var(--border); }
+    html[data-theme="dark"] .hero-card:not(.has-img) { background: linear-gradient(125deg,#2a2518,#3a3020); color: var(--ink-main); border-color: #4a3f22; }
+    html[data-theme="dark"] .hero-desc { color: #cfc7b0; }
+    html[data-theme="dark"] .stat-box, html[data-theme="dark"] .admin-card, html[data-theme="dark"] .product-card, html[data-theme="dark"] .mini, html[data-theme="dark"] .cat-btn, html[data-theme="dark"] .toolbar, html[data-theme="dark"] .trust-bar div { background: var(--bg-card); }
+    html[data-theme="dark"] [style*="background:#fff"], html[data-theme="dark"] [style*="background: #fff"] { background: var(--bg-soft) !important; color: var(--ink-main) !important; }
+    .site-header { background: var(--header-bg); }
+    .announcement-bar { background: var(--ann-bg); color: var(--ann-ink); }
+    .hero-btn, .btn-gold, .cart-badge { color: var(--btn-ink); }
+    .cart-trigger, .btn-primary { background: var(--ink-main); color: var(--bg-page); }
+    .btn-primary:hover, .cart-trigger:hover { filter: brightness(1.08); }
+    .brand-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 12px; }
+    .cards-small .products-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .cards-small .product-body { padding: 10px; } .cards-small .product-name { font-size: .88rem; }
+    .cards-list .products-grid { grid-template-columns: 1fr; }
+    .cards-list .product-card { flex-direction: row; } .cards-list .product-media { width: 130px; aspect-ratio: 1; flex: none; }
+    .tools-row { display:flex; gap:6px; align-items:center; }
+    .tools-row button { background: var(--bg-soft); border: 1px solid var(--border); color: var(--ink-main); border-radius: 12px; padding: 8px 11px; font-weight: 800; font-size: .8rem; }
+    .simple-mode #trustBar, .simple-mode #offersSection, .simple-mode #bestSection, .simple-mode #recentSection, .simple-mode #giftBtn, .simple-mode #waFloat { display: none !important; }
+    .announcement-bar { background: var(--ann-bg) !important; color: var(--ann-ink) !important; }
+    @media (max-width: 640px) {
+      header.site-header { display:flex; flex-direction:row; flex-wrap:wrap; justify-content:space-between !important; align-items:center; }
+      header.site-header > * { justify-content:flex-start !important; }
+      header.site-header .header-actions { margin-inline-start:auto; justify-content:flex-end !important; }
+    }
+    .maint { text-align: center; padding: 70px 20px; }
   </style>
 </head>
 <body>
@@ -589,6 +635,7 @@
       <div id="rulesEditor" class="form-grid"></div>
       <button class="btn-primary" style="margin-top:12px;" onclick="saveFeaturesRules()"><i class="fa-solid fa-floppy-disk"></i> حفظ الميزات والقواعد</button>
       <div id="backupBox" style="margin-top:18px;"></div>
+      <div id="lookBox"></div>
       <div id="toolsBox"></div>
       <hr style="border:none; border-top:1px solid var(--border); margin:24px 0;" />
 
@@ -693,7 +740,7 @@
           <div class="form-group"><label class="form-label">الكمية المتاحة</label><input id="prodStock" type="number" class="input-field" value="10" required /></div>
         </div>
         <div class="form-group"><label class="form-label">آخر يوم للعرض (اختياري — لعداد العروض)</label><input id="prodSaleEnd" type="date" class="input-field" /></div>
-        <div class="form-group"><label class="form-label">الوصف</label><textarea id="prodDesc" rows="2" class="textarea-field"></textarea></div>
+        <div class="form-group"><label class="form-label">الوصف <button type="button" id="suggestBtn" class="btn-outline" onclick="suggestDesc()">✨ اقترح وصف</button></label><textarea id="prodDesc" rows="2" class="textarea-field"></textarea></div>
         <div class="form-group"><label class="form-label">صور المنتج (أول صورة هي الرئيسية)</label>
           <input id="prodImgFile" type="file" accept="image/*" multiple class="input-field" onchange="addProdFiles(this)" />
           <div style="display:flex;gap:6px;margin-top:6px;"><input id="prodImgUrl" class="input-field" dir="ltr" placeholder="أو الصق رابط صورة https://..." /><button type="button" class="btn-outline" onclick="addProdUrl()">إضافة</button></div>
@@ -810,6 +857,16 @@
       Object.entries(NOTIF_TYPES).forEach(([k, t]) => o.types[k] = { on: k !== "earned", tpl: t.tpl, auto: false });
       return o;
     }
+    const THEMES = {
+      gold: { name: "ذهبي (الافتراضي)", accent: "#e3c36a", dark: "#8c6d1f", soft: "#fdf8e7" },
+      ramadan: { name: "رمضان", accent: "#7cc4a6", dark: "#1f6b52", soft: "#eaf7f1" },
+      eid: { name: "العيد", accent: "#f2a65a", dark: "#a4531a", soft: "#fff1e2" },
+      rose: { name: "وردي (عيد الأم / فالنتين)", accent: "#f09ab9", dark: "#b02a5e", soft: "#fdeef4" },
+      blue: { name: "أزرق", accent: "#7fb3ee", dark: "#1f5aa6", soft: "#eaf2fd" },
+      black: { name: "الجمعة البيضاء", accent: "#e8e8e8", dark: "#111111", soft: "#f2f2f2" }
+    };
+    const SECTIONS = { trust: "شريط الثقة", gift: "صمم هديتك", offers: "العروض", best: "الأكثر مبيعاً", recent: "شوفتها قريب" };
+    function defaultLook() { return { theme: "gold", custom: "", dark: "auto", logo: "", logoText: "Modern Star Store", order: ["gift", "trust", "offers", "best", "recent"], cards: "normal", lang: "ar", pwa: { name: "مودرن ستار", short: "مودرن ستار" } }; }
     function defaultData() {
       return {
         settings: {
@@ -895,7 +952,7 @@
       wishlist: "المفضلة (قلب على المنتج)", quickView: "نافذة تفاصيل المنتج", bestSellers: "قسم الأكثر مبيعاً والجديد",
       offersCountdown: "قسم العروض بعداد تنازلي", coupons: "أكواد الخصم", shipping: "حساب الشحن حسب المحافظة",
       whatsappOrder: "إرسال الطلب على واتساب", cartSave: "حفظ السلة تلقائياً", priceFilter: "فلتر السعر",
-      quiz: "المسابقة الدينية", giftBuilder: "صمم هديتك", giftWrap: "تغليف هدية برسالة", restock: "بلغني لما المنتج يرجع", stockBadge: "تنبيه \"باقي قطع قليلة\"",
+      quiz: "المسابقة الدينية", giftBuilder: "صمم هديتك", themeToggle: "زرار الوضع الليلي للعميل", langToggle: "زرار اللغة للعميل", suggestDesc: "زرار اقترح وصف", maintenance: "وضع الصيانة (يقفل المتجر مؤقتاً)", simpleMode: "الوضع البسيط (يخفي الزيادات)", sectionTrust: "شريط الثقة", sectionOffers: "قسم العروض", sectionBest: "قسم الأكثر مبيعاً", sectionRecent: "قسم شوفتها قريب", sectionGift: "زرار صمم هديتك في الواجهة", waFloat: "زرار واتساب العايم", reviews: "تقييمات المنتجات", giftWrap: "تغليف هدية برسالة", restock: "بلغني لما المنتج يرجع", stockBadge: "تنبيه \"باقي قطع قليلة\"",
       loyaltyOn: "نظام الولاء كله", wheel: "عجلة الحظ", stamps: "كارت الأختام", tiers: "المستويات (أساسي/فضي/ذهبي)",
       referral: "الإحالة (جيب صاحبك)", birthday: "هدية عيد الميلاد", signup: "مكافأة التسجيل", expiry: "انتهاء صلاحية النقاط",
       multiplier: "مضاعفة النقاط في أيام معينة", challenges: "التحديات", redeem: "استبدال النقاط بخصم"
@@ -915,11 +972,11 @@
         silverFrom: 2000, goldFrom: 5000, silverMult: 1.25, goldMult: 1.5,
         stampsToReward: 6, stampsRewardPct: 10, maxDiscountPct: 30, minOrderForPoints: 0,
         reviewPoints: 5, multiplierDays: [], multiplierValue: 2, minOrder: 0, freeShippingFrom: 1000,
-        lowStockAt: 3, spinsPerDay: 1,
+        lowStockAt: 3, spinsPerDay: 1, redeemMinSpent: 300, rewardMinOrder: 300,
         wrapFee: 25, quizPoints: 10, wheelSeconds: 5, notifBirthdayDays: 3, notifOccasionDays: 5, notifExpiryDays: 14, notifDormantDays: 60, notifCooldownDays: 30
       };
     }
-    function defaultFeatures() { const f = {}; Object.keys(FEATURES).forEach(k => f[k] = true); f.expiry = false; f.reviews = false; f.reviewPoints = false; return f; }
+    function defaultFeatures() { const f = {}; Object.keys(FEATURES).forEach(k => f[k] = true); f.expiry = false; f.maintenance = false; f.simpleMode = false; f.reviews = true; f.reviews = false; f.reviewPoints = false; return f; }
     const can = p => { const st = currentStaff(); if (!st) return false; const pm = ROLES[st.role]?.perms || []; return pm.includes("*") || pm.includes(p) || (st.perms || []).includes(p); };
     const feat = k => db.features?.[k] !== false;
     let staffId = null;
@@ -1002,6 +1059,8 @@
       d.features = Object.assign(defaultFeatures(), d.features || {});
       d.rules = Object.assign(defaultRules(), d.rules || {});
       d.staff ||= []; d.coupons ||= []; d.shippingZones ||= defaultZones(); d.wishlist ||= {}; d.reviews ||= []; d.ledger ||= [];
+      d.settings.look = Object.assign(defaultLook(), d.settings.look || {});
+      d.settings.look.order = [...new Set([...(d.settings.look.order || []).filter(k => k in SECTIONS), ...Object.keys(SECTIONS)])];
       d.settings.banner ||= { mode: "none", image: "", title: "", desc: "" };
       d.loyalty = Object.assign({}, def.loyalty, d.loyalty || {});
       d.loyalty.wheel ||= def.loyalty.wheel; d.loyalty.messages ||= def.loyalty.messages; d.loyalty.campaigns ||= []; d.loyalty.members ||= [];
@@ -1096,7 +1155,7 @@
         p.classList.toggle("hidden", t !== tab);
       });
       if (tab === "loyalty") { renderAdminLoyalty(); if (!can("loyalty")) switchLoySub("cashier"); }
-      if (tab === "settings") { populateSettings(); renderSocialEditor(); renderFeatureToggles(); renderRulesEditor(); renderBackupBox(); document.getElementById("toolsBox").innerHTML = toolsHtml(); }
+      if (tab === "settings") { populateSettings(); renderSocialEditor(); renderFeatureToggles(); renderRulesEditor(); renderBackupBox(); document.getElementById("toolsBox").innerHTML = toolsHtml(); showLook(); document.getElementById("suggestBtn").classList.toggle("hidden", !feat("suggestDesc")); }
       if (tab === "staff") renderStaff(); if (tab === "orders") renderRestock();
       if (tab === "coupons") renderCouponsAdmin();
       if (tab === "reports") renderReports();
@@ -1104,12 +1163,87 @@
     }
 
     /* المتجر */
+    const okLink = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) && (x.pathname.length > 1 || x.search.length > 0); } catch { return false; } };
+    const fixLink = u => { u = String(u || "").trim(); return u && !/^[a-z]+:/i.test(u) ? "https://" + u : u; };
+    function applyLook() {
+      const L = db.settings.look || defaultLook(), h = document.documentElement, t = THEMES[L.theme] || THEMES.gold;
+      const mine = localStorage.getItem("ms_dark");
+      const dark = mine ? mine === "1" : L.dark === "on" || (L.dark === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+      h.dataset.theme = dark ? "dark" : "light";
+      h.style.setProperty("--accent", L.custom || t.accent);
+      dark ? h.style.removeProperty("--accent-dark") : h.style.setProperty("--accent-dark", t.dark);
+      dark ? h.style.removeProperty("--accent-soft") : h.style.setProperty("--accent-soft", t.soft);
+      document.body.classList.toggle("cards-small", L.cards === "small"); document.body.classList.toggle("cards-list", L.cards === "list");
+      document.body.classList.toggle("simple-mode", !!db.features.simpleMode);
+      const logo = document.querySelector(".brand-logo"); logo.innerHTML = L.logo ? `<img src="${esc(L.logo)}" alt="">` : '<i class="fa-solid fa-star"></i>';
+      document.querySelector(".brand-sub").textContent = L.logoText;
+      let prev = document.getElementById("trustBar");
+      const ids = { trust: "trustBar", gift: "giftBtn", offers: "offersSection", best: "bestSection", recent: "recentSection" }, anchor = document.createComment("s");
+      prev.parentNode.insertBefore(anchor, ["gift", "trust", "offers", "best", "recent"].map(k => document.getElementById(ids[k])).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1)[0]);
+      L.order.forEach(k => { const el = document.getElementById(ids[k]); if (!el) return; anchor.parentNode.insertBefore(el, anchor); el.style.display = feat("section" + k[0].toUpperCase() + k.slice(1)) ? "" : "none"; });
+      anchor.remove();
+      document.getElementById("waFloat").style.display = feat("waFloat") ? "" : "none";
+      let tb = document.getElementById("darkBtn");
+      if (!tb) { tb = document.createElement("button"); tb.id = "darkBtn"; tb.className = "btn-outline"; tb.onclick = () => { localStorage.setItem("ms_dark", h.dataset.theme === "dark" ? "0" : "1"); applyLook(); }; document.querySelector(".header-actions").appendChild(tb); }
+      tb.textContent = dark ? "☀️" : "🌙"; tb.style.display = feat("themeToggle") ? "" : "none";
+      let mb = document.getElementById("maintBox"); const main = document.getElementById("productsGrid").parentElement;
+      const closed = db.features.maintenance && !isAdminUnlocked;
+      if (closed && !mb) { mb = document.createElement("div"); mb.id = "maintBox"; mb.className = "maint"; mb.innerHTML = "<h2>المتجر تحت التحديث</h2><p>راجعين قريب 🌟</p>"; main.parentNode.insertBefore(mb, main); }
+      if (mb) mb.style.display = closed ? "" : "none"; main.style.display = closed ? "none" : "";
+      setAppIcon(L);
+    }
+    let lastIcon = null;
+    function setAppIcon(L) {
+      const key = L.logo + L.pwa.name; if (key === lastIcon || !location.protocol.startsWith("http")) return; lastIcon = key;
+      const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d");
+      const done = () => {
+        const icon = c.toDataURL("image/png"), head = document.head;
+        const link = (rel, href) => { let l = head.querySelector(`link[rel="${rel}"]`); if (!l) { l = document.createElement("link"); l.rel = rel; head.appendChild(l); } l.href = href; };
+        link("icon", icon); link("apple-touch-icon", icon);
+        link("manifest", "data:application/manifest+json," + encodeURIComponent(JSON.stringify({ name: L.pwa.name, short_name: L.pwa.short, start_url: location.origin + location.pathname, display: "standalone", background_color: "#111216", theme_color: "#111216", icons: [{ src: icon, sizes: "512x512", type: "image/png" }] })));
+      };
+      x.fillStyle = "#111216"; x.fillRect(0, 0, 512, 512);
+      if (L.logo) { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { const k = Math.min(440 / im.width, 440 / im.height); x.drawImage(im, (512 - im.width * k) / 2, (512 - im.height * k) / 2, im.width * k, im.height * k); done(); }; im.src = L.logo; return; }
+      x.fillStyle = "#e9c873"; x.textAlign = "center"; x.font = "230px sans-serif"; x.fillText("★", 256, 290); x.font = "bold 62px serif"; x.fillText("Modern Star", 256, 420); done();
+    }
+    function lookHtml() {
+      const L = db.settings.look, sel = (id, v, o) => `<select id="${id}" class="select-field">${Object.entries(o).map(([k, n]) => `<option value="${k}" ${k === v ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+      const f = (l, h) => `<div class="form-group"><label class="form-label">${l}</label>${h}</div>`;
+      return `<h3 style="font-weight:800;margin:14px 0 8px;">شكل المتجر</h3><div class="form-grid">
+        ${f("الثيم", sel("lkTheme", L.theme, Object.fromEntries(Object.entries(THEMES).map(([k, t]) => [k, t.name]))))}
+        ${f("لون خاص (اختياري)", `<input id="lkCustomOn" type="checkbox" ${L.custom ? "checked" : ""}> <input id="lkCustom" type="color" value="${L.custom || "#e3c36a"}">`)}
+        ${f("الإضاءة", sel("lkDark", L.dark, { auto: "حسب موبايل العميل", off: "نهاري", on: "ليلي" }))}
+        ${f("كروت المنتجات", sel("lkCards", L.cards, { normal: "كبيرة", small: "صغيرة", list: "قايمة" }))}
+        ${f("اللوجو (من الجهاز)", `<input type="file" accept="image/*" class="input-field" onchange="pickLogo(this)"><button type="button" class="btn-outline" onclick="db.settings.look.logo='';saveDb();applyLook()">رجّع النجمة</button>`)}
+        ${f("النص تحت الاسم", `<input id="lkText" class="input-field" value="${esc(L.logoText)}">`)}
+        ${f("اسم التطبيق على الموبايل", `<input id="lkApp" class="input-field" value="${esc(L.pwa.name)}">`)}</div>
+        <p style="font-weight:700;">ترتيب الأقسام</p>${L.order.map((k, i) => `<div class="admin-list-item"><span>${SECTIONS[k]}</span><button class="btn-outline" onclick="moveSection(${i})">▲ لفوق</button></div>`).join("")}
+        <button class="btn-primary" onclick="saveLook()">حفظ الشكل</button>`;
+    }
+    const showLook = () => { document.getElementById("lookBox").innerHTML = lookHtml(); };
+    function moveSection(i) { const o = db.settings.look.order; if (i) [o[i - 1], o[i]] = [o[i], o[i - 1]]; saveDb(); showLook(); applyLook(); }
+    async function pickLogo(inp) { if (!inp.files[0]) return; try { db.settings.look.logo = await readImage(inp.files[0], 512, 0.9); saveDb(); applyLook(); toast("تم تغيير اللوجو"); } catch { toast("الصورة غير صالحة"); } }
+    function saveLook() {
+      const L = db.settings.look, v = id => document.getElementById(id).value;
+      Object.assign(L, { theme: v("lkTheme"), custom: document.getElementById("lkCustomOn").checked ? v("lkCustom") : "", dark: v("lkDark"), cards: v("lkCards"), logoText: v("lkText"), pwa: { name: v("lkApp"), short: v("lkApp") } });
+      localStorage.removeItem("ms_dark"); saveDb(); renderStorefront(); toast("تم حفظ الشكل");
+    }
+    function suggestDesc() {
+      const name = document.getElementById("prodName").value.trim(); if (!name) return toast("اكتب اسم المنتج الأول");
+      const cat = getCatName(document.getElementById("prodCategory").value);
+      const opts = prodOpts.filter(g => g.values.length).map(g => `متاح ${g.name === "اللون" ? "بألوان" : "بأرقام"}: ${g.values.map(v => v.label).filter(Boolean).join("، ")}.`).join(" ");
+      const T = [`${name} من قسم ${cat}، اختيار مميز يضيف لمسة حلوة لأي مناسبة.`, `لو بتدور على هدية تفرّح، ${name} اختيار يليق بأحبابك.`, `${name} بتصميم جذاب من تشكيلة ${cat} في مودرن ستار.`];
+      suggestDesc.i = ((suggestDesc.i ?? -1) + 1) % T.length;
+      document.getElementById("prodDesc").value = (T[suggestDesc.i] + " " + opts).trim();
+    }
+
     function renderStorefront() {
       const s = db.settings;
       document.getElementById("headerStoreName").textContent = s.storeName;
       document.getElementById("adminStoreTitle").textContent = s.storeName;
       const b = s.banner || {}, hc = document.getElementById("heroCard");
       hc.style.backgroundImage = b.image && b.mode !== "none" ? `url("${b.image}")` : "";
+      hc.style.setProperty("--banner", hc.style.backgroundImage || "none");
       hc.classList.toggle("has-img", !!b.image && b.mode !== "none");
       hc.classList.toggle("img-only", !!b.image && b.mode === "image");
       document.getElementById("heroTitle").textContent = b.title || ("أهلاً بك في متجر " + s.storeName);
@@ -1121,14 +1255,14 @@
       document.getElementById("footerPhone").innerHTML = `<i class="fa-solid fa-phone"></i> <span>${s.phone || "غير محدد"}</span>`;
       document.getElementById("footerWhatsapp").innerHTML = `<i class="fa-brands fa-whatsapp"></i> <span>${s.whatsapp || "غير محدد"}</span>`;
       document.getElementById("footerAddress").innerHTML = `<i class="fa-solid fa-location-dot"></i> <span>${s.address || "غير محدد"}</span>`;
-      document.getElementById("footerSocialBar").innerHTML = db.social.filter(x => x.visible).map(x =>
+      document.getElementById("footerSocialBar").innerHTML = db.social.filter(x => x.visible && okLink(x.url)).map(x =>
         `<a class="footer-social-link" href="${x.url}" target="_blank" title="${x.name}"><i class="${x.icon}"></i></a>`
       ).join("");
 
       document.getElementById("categoriesStrip").innerHTML =
         `<button class="cat-btn ${selectedCategory==='all'?'active':''}" onclick="selectedCategory='all';renderStorefront();">الكل</button>` +
         db.categories.map(c => `<button class="cat-btn ${selectedCategory===c.id?'active':''}" onclick="selectedCategory='${c.id}';renderStorefront();">${c.name}</button>`).join("");
-      renderProductsGrid(); renderSections(); document.getElementById("giftBtn").classList.toggle("hidden", !feat("giftBuilder"));
+      renderProductsGrid(); renderSections(); applyLook(); document.getElementById("giftBtn").classList.toggle("hidden", !feat("giftBuilder"));
       document.getElementById("cartCountBadge").textContent = cart.reduce((a, b) => a + b.qty, 0);
     }
 
@@ -1362,7 +1496,7 @@
     /* السلة والطلبات */
     let activeCoupon = null;
     function calcTotals(sub) {
-      const r = db.rules; let pct = activeDiscountPct || 0, amt = 0;
+      const r = db.rules; let pct = sub >= r.rewardMinOrder ? (activeDiscountPct || 0) : 0, amt = 0;
       if (activeCoupon) { amt += activeCoupon.type === "pct" ? Math.round(sub * activeCoupon.value / 100) : Math.min(activeCoupon.value, sub); }
       let disc = Math.round(sub * pct / 100) + amt;
       const cap = Math.round(sub * r.maxDiscountPct / 100);
@@ -1441,6 +1575,7 @@
       const notes = [];
       if (activeDiscountPct) notes.push(`جايزة الولاء: ${activeDiscountPct}%`);
       if (activeCoupon) notes.push(`كود ${activeCoupon.code}`);
+      if (activeDiscountPct && sub < r.rewardMinOrder) notes[0] = `الجايزة تتفعل لما الطلب يوصل ${r.rewardMinOrder} ${db.settings.currency}`;
       if (T.capped) notes.push(`الخصم وصل للحد الأقصى ${r.maxDiscountPct}%`);
       document.getElementById("cartDiscountNote").innerHTML = (notes.length ? notes.join(" • ") + ` (-${T.disc} ${db.settings.currency})` : "") +
         (r.freeShippingFrom > 0 && feat("shipping") && T.after < r.freeShippingFrom ? `<div style="color:var(--accent-dark);font-weight:700;">باقي ${r.freeShippingFrom - T.after} ${db.settings.currency} ويبقى الشحن مجاني</div>` : "") +
@@ -1484,11 +1619,11 @@
       if (!m && feat("loyaltyOn")) m = newMember(val("custName"), phone, document.getElementById("custRef")?.value);
       else if (m && !m.referredBy && !m.orders && feat("referral")) { const rc = (document.getElementById("custRef")?.value || "").trim().toUpperCase(); const inv = db.loyalty.members.find(x => x.code === rc && x.code !== m.code && normPhone(x.phone) !== phone); if (inv) m.referredBy = inv.code; }
       const reward = me()?.rewards.find(r => r.id === activeRewardId);
-      if (reward) reward.used = true;
+      if (reward && sub >= db.rules.rewardMinOrder) reward.used = true;
       const orderNum = "MS-" + String(Date.now()).slice(-7);
       db.orders.unshift({ id: "ord_" + Date.now(), orderNumber: orderNum, date: new Date().toISOString(), customerName: val("custName"), customerPhone: val("custPhone"),
         customerAddress: val("custAddress"), items, sub, discount: T.disc, shipping: T.ship, zone: T.zone?.name || "", coupon: activeCoupon?.code || "", total: T.total, paid: T.after, wrap: T.wrap > 0 || !!(feat("giftWrap") && document.getElementById("wrapOn")?.checked), giftMsg: feat("giftWrap") && document.getElementById("wrapOn")?.checked ? val("wrapMsg") : "",
-        status: "جديد", memberCode: m?.code || "", rewardId: reward?.id || null });
+        status: "جديد", memberCode: m?.code || "", rewardId: reward && sub >= db.rules.rewardMinOrder ? reward.id : null });
       saveDb(); cart = []; activeDiscountPct = 0; activeRewardId = null; activeCoupon = null; persistCart();
       e.target.reset(); toggleCart(false); renderStorefront();
       toast("تم تسجيل الطلب برقم " + orderNum);
@@ -1517,7 +1652,7 @@
       silverFrom: ["الفضي يبدأ من إنفاق", ""], goldFrom: ["الذهبي يبدأ من إنفاق", ""], silverMult: ["مضاعف الفضي", "1.25 = 25% زيادة"], goldMult: ["مضاعف الذهبي", ""],
       stampsToReward: ["أختام الجائزة", ""], stampsRewardPct: ["خصم كارت الأختام %", ""], maxDiscountPct: ["أقصى خصم إجمالي %", "حماية لهامش ربحك"],
       minOrderForPoints: ["أقل طلب يكسب نقاط", "0 = بدون حد"], multiplierValue: ["مضاعف الأيام الخاصة", "2 = ضعف النقاط"],
-      minOrder: ["أقل قيمة طلب", "0 = بدون حد"], freeShippingFrom: ["شحن مجاني من", "0 = معطل"], lowStockAt: ["تنبيه \"باقي قليل\" عند", "عدد القطع"], spinsPerDay: ["لفات العجلة في اليوم", ""], wrapFee: ["سعر تغليف الهدية", "بالجنيه، 0 = مجاني"], quizPoints: ["نقاط الإجابة الصحيحة", "سؤال واحد كل يوم"], wheelSeconds: ["مدة دوران العجلة (ثواني)", ""]
+      minOrder: ["أقل قيمة طلب", "0 = بدون حد"], freeShippingFrom: ["شحن مجاني من", "0 = معطل"], lowStockAt: ["تنبيه \"باقي قليل\" عند", "عدد القطع"], spinsPerDay: ["لفات العجلة في اليوم", ""], redeemMinSpent: ["لا استبدال قبل مشتريات بقيمة", "إجمالي طلبات العميل المتسلّمة"], rewardMinOrder: ["أقل طلب لاستخدام أي جايزة", "نقط العجلة والمسابقة ما تتصرفش من غير شراء"], wrapFee: ["سعر تغليف الهدية", "بالجنيه، 0 = مجاني"], quizPoints: ["نقاط الإجابة الصحيحة", "سؤال واحد كل يوم"], wheelSeconds: ["مدة دوران العجلة (ثواني)", ""]
     };
     function renderFeatureToggles() {
       document.getElementById("featureToggles").innerHTML = Object.entries(FEATURES).map(([k, l]) =>
@@ -1857,7 +1992,11 @@
         </tr>`).join("");
     }
     function addSocialLink() { db.social.push({ name: "منصة جديدة", icon: "fa-solid fa-link", url: "https://", visible: true }); renderSocialEditor(); }
-    function saveSocialLinks() { saveDb(); renderStorefront(); toast("تم تحديث روابط التواصل في الفوتر"); }
+    function saveSocialLinks() {
+      db.social.forEach(x => x.url = fixLink(x.url)); saveDb(); renderStorefront(); renderSocialEditor();
+      const bad = db.social.filter(x => x.visible && !okLink(x.url)).map(x => x.name);
+      toast(bad.length ? "حط رابط صفحة المتجر كامل لـ: " + bad.join("، ") : "تم تحديث روابط المتجر");
+    }
 
     /* الولاء (العميل + الإدارة البنفسجية) */
     function openLoyaltyModal() {
@@ -1988,6 +2127,7 @@
     function loyaltyLogout() { setMember(""); activeRewardId = null; activeDiscountPct = 0; renderMember(); }
     function redeemPoints() {
       const m = me(), r = db.rules; if (!m || !feat("redeem")) return;
+      if (m.spent < r.redeemMinSpent) { toast(`الاستبدال متاح بعد مشتريات ${r.redeemMinSpent} ${db.settings.currency}`); return; }
       if (m.points < r.redeemPoints) { toast(`تحتاج ${r.redeemPoints} نقطة على الأقل`); return; }
       addPoints(m, -r.redeemPoints, "استبدال بخصم " + r.redeemDiscountPct + "%"); addReward(m, `خصم ${r.redeemDiscountPct}% (استبدال ${r.redeemPoints} نقطة)`, r.redeemDiscountPct);
       saveDb(); renderMember(); toast("تمت إضافة الخصم لجوائزك");
