@@ -698,6 +698,7 @@
             <div class="form-group"><label class="form-label">رقم الهاتف</label><input id="custPhone" class="input-field" required /></div>
             <div class="form-group"><label class="form-label">العنوان</label><textarea id="custAddress" rows="2" class="textarea-field" required></textarea></div>
             <div id="wrapBox" class="form-group"><label style="display:flex;gap:8px;font-weight:700;"><input type="checkbox" id="wrapOn" onchange="renderCartDrawer()"> <span id="wrapLabel">غلّفها هدية</span></label><textarea id="wrapMsg" rows="2" maxlength="150" class="textarea-field" placeholder="رسالة تتحط مع الهدية (اختياري)"></textarea></div>
+            <div class="form-group"><label class="form-label">كود المسوّق (لو عندك) — اختياري</label><input id="custAff" class="input-field" dir="ltr" /></div>
             <div id="custRefBox" class="form-group"><label class="form-label">كود صاحبك (لو حد رشحلك المتجر) — اختياري</label><input id="custRef" class="input-field" dir="ltr" placeholder="MS-1001" /></div>
             <button type="submit" class="btn-gold" style="width:100%;"><i class="fa-solid fa-check-circle"></i> تأكيد الطلب</button>
           </form>
@@ -739,6 +740,7 @@
           <div class="form-group"><label class="form-label">السعر بعد العرض (0 لإلغاء)</label><input id="prodSalePrice" type="number" step="0.01" class="input-field" value="0" /></div>
           <div class="form-group"><label class="form-label">الكمية المتاحة</label><input id="prodStock" type="number" class="input-field" value="10" required /></div>
         </div>
+        <div class="form-group"><label class="form-label">تكلفة القطعة عليك (ما تظهرش للعملاء)</label><input id="prodCost" type="number" step="any" min="0" class="input-field" /></div>
         <div class="form-group"><label class="form-label">آخر يوم للعرض (اختياري — لعداد العروض)</label><input id="prodSaleEnd" type="date" class="input-field" /></div>
         <div class="form-group"><label class="form-label">الوصف <button type="button" id="suggestBtn" class="btn-outline" onclick="suggestDesc()">✨ اقترح وصف</button></label><textarea id="prodDesc" rows="2" class="textarea-field"></textarea></div>
         <div class="form-group"><label class="form-label">صور المنتج (أول صورة هي الرئيسية)</label>
@@ -798,7 +800,7 @@
         </div>
         <div style="display:flex; gap:18px; margin-top:12px; font-size:0.9rem;">
           <div>النقاط: <strong id="vipPoints">250</strong></div>
-          <div>الأختام: <strong id="vipStamps">4</strong>/6</div>
+          <div>الأختام: <strong id="vipStamps">4</strong>/<span id="vipStampsNeed">6</span></div>
         </div>
         <div id="vipTier" style="margin-top:6px;font-size:0.82rem;"></div>
         <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
@@ -976,7 +978,7 @@
         wrapFee: 25, quizPoints: 10, wheelSeconds: 5, notifBirthdayDays: 3, notifOccasionDays: 5, notifExpiryDays: 14, notifDormantDays: 60, notifCooldownDays: 30
       };
     }
-    function defaultFeatures() { const f = {}; Object.keys(FEATURES).forEach(k => f[k] = true); f.expiry = false; f.maintenance = false; f.simpleMode = false; f.reviews = true; f.reviews = false; f.reviewPoints = false; return f; }
+    function defaultFeatures() { const f = {}; Object.keys(FEATURES).forEach(k => f[k] = true); f.expiry = false; f.maintenance = false; f.simpleMode = false; f.reviews = true; f.reviewPoints = false; return f; }
     const can = p => { const st = currentStaff(); if (!st) return false; const pm = ROLES[st.role]?.perms || []; return pm.includes("*") || pm.includes(p) || (st.perms || []).includes(p); };
     const feat = k => db.features?.[k] !== false;
     let staffId = null;
@@ -1191,6 +1193,7 @@
       if (closed && !mb) { mb = document.createElement("div"); mb.id = "maintBox"; mb.className = "maint"; mb.innerHTML = "<h2>المتجر تحت التحديث</h2><p>راجعين قريب 🌟</p>"; main.parentNode.insertBefore(mb, main); }
       if (mb) mb.style.display = closed ? "" : "none"; main.style.display = closed ? "none" : "";
       document.getElementById("loyaltyTopBtn").classList.toggle("hidden", !feat("loyaltyOn") || isAdminUnlocked);
+      langButton();
       setAppIcon(L);
     }
     let lastIcon = null;
@@ -1418,6 +1421,45 @@
       db.restock.splice(i, 1); saveDb(); renderRestock();
     }
 
+    /* ===== الربح وعمولة المسوّقين ===== */
+    function profitHtml(done) {
+      const C = db.costs || {}, M = db.marketers || [], R = v => Math.round(v * 100) / 100;
+      let sales = 0, cost = 0, missing = 0; const due = {};
+      done.forEach(o => {
+        sales += o.paid ?? o.total; (o.items || []).forEach(i => { if (C[i.id]) cost += C[i.id] * i.qty; else missing++; });
+        const m = M.find(x => x.code === o.aff); if (m) due[m.code] = (due[m.code] || 0) + (o.paid ?? o.total) * m.pct / 100;
+      });
+      const comm = Object.values(due).reduce((a, b) => a + b, 0);
+      return `<div class="admin-list-item"><b>صافي الربح (الطلبات المتسلّمة): ${R(sales - cost - comm)}</b> <span>مبيعات ${R(sales)} − تكلفة ${R(cost)} − عمولات ${R(comm)}${missing ? ` • فيه ${missing} صنف من غير تكلفة` : ""}</span></div>
+        <b>المسوّقين</b>${M.map((m, i) => `<div class="admin-list-item"><span>${esc(m.name)} — <span dir="ltr">${esc(m.code)}</span> — ${m.pct}% — مستحق ${R(due[m.code] || 0)}</span><button class="btn-danger-soft" onclick="db.marketers.splice(${i},1);saveDb();renderReports()">×</button></div>`).join("")}
+        <button class="btn-outline" style="margin-bottom:12px;" onclick="addMarketer()">+ مسوّق</button><br>`;
+    }
+    function addMarketer() {
+      const name = prompt("اسم المسوّق"), code = name && (prompt("الكود (حروف إنجليزي وأرقام)") || "").trim().toUpperCase(), pct = code && Number(prompt("نسبة العمولة %"));
+      if (!(pct > 0 && pct <= 50) || !/^[A-Z0-9-]{2,20}$/.test(code)) return name && toast("بيانات غير صحيحة");
+      (db.marketers ||= []).push({ name: name.trim(), code, pct }); saveDb(); renderReports();
+    }
+
+    /* ===== واجهة إنجليزي (المنتجات تفضل عربي) ===== */
+    const EN = Object.fromEntries("السلة=Cart|تتبع طلبي=Track order|نقاطي ومناسباتي=My rewards|العودة للمتجر=Back to store|العروض فقط=Offers only|الكل=All|الأحدث أولاً=Newest first|السعر: من الأقل=Price: low to high|السعر: من الأعلى=Price: high to low|الأكثر مبيعاً=Best sellers|المفضلة فقط=Favorites only|أضف للسلة=Add to cart|أضف إلى السلة=Add to cart|اختار المواصفات=Choose options|نفدت الكمية=Sold out|بلغني لما يرجع=Notify me|تصفح العروض والخصومات=Browse offers|صمم هديتك بنفسك=Build your gift|عروض لفترة محدودة=Limited offers|شوفتها قريب=Recently viewed|خدمة عملاء على واتساب=WhatsApp support|منتجات مختارة بعناية=Carefully selected|نقاط ولاء مع كل طلب=Points on every order|السلة فارغة. ابدأ من الأقسام فوق وضيف اللي يعجبك.=Your cart is empty.|الاسم=Name|رقم الموبايل=Mobile number|العنوان=Address|تطبيق=Apply|غلّفها هدية=Gift wrap|منتجات مشابهة=Similar products|تواصل معنا=Contact us|التقييمات=Reviews|عجلة الحظ=Lucky wheel|جيب صاحبك=Invite a friend|مناسباتي=My occasions|سجل النقاط=Points history|المسابقة=Quiz|دخول / تسجيل=Sign in / Register|خروج=Sign out".split("|").map(x => x.split("=")));
+    let lang = localStorage.getItem("ms_lang") || "ar";
+    function translate() {
+      if (lang !== "en" || !feat("langToggle")) return;
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n; (n = w.nextNode());) { const k = n.nodeValue.trim(); if (EN[k] && !n.parentElement.closest("#adminView")) n.nodeValue = n.nodeValue.replace(k, EN[k]); }
+      document.querySelectorAll("#searchInput").forEach(i => i.placeholder = "Search products...");
+    }
+    function langButton() {
+      let b = document.getElementById("langBtn");
+      if (!b) {
+        b = document.createElement("button"); b.id = "langBtn"; b.className = "btn-outline";
+        b.onclick = () => { localStorage.setItem("ms_lang", lang === "en" ? "ar" : "en"); location.reload(); };
+        document.querySelector(".header-actions").appendChild(b);
+        let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(translate, 60); }).observe(document.body, { childList: true, subtree: true });
+      }
+      b.textContent = lang === "en" ? "عربي" : "EN"; b.style.display = feat("langToggle") ? "" : "none"; translate();
+    }
+
     /* ===== المسابقة ===== */
     function renderQuiz() {
       const m = me(), el = document.getElementById("custLoyPanel-quiz"); if (!m) return;
@@ -1624,7 +1666,7 @@
       if (reward && sub >= db.rules.rewardMinOrder) reward.used = true;
       const orderNum = "MS-" + String(Date.now()).slice(-7);
       db.orders.unshift({ id: "ord_" + Date.now(), orderNumber: orderNum, date: new Date().toISOString(), customerName: val("custName"), customerPhone: val("custPhone"),
-        customerAddress: val("custAddress"), items, sub, discount: T.disc, shipping: T.ship, zone: T.zone?.name || "", coupon: activeCoupon?.code || "", total: T.total, paid: T.after, wrap: T.wrap > 0 || !!(feat("giftWrap") && document.getElementById("wrapOn")?.checked), giftMsg: feat("giftWrap") && document.getElementById("wrapOn")?.checked ? val("wrapMsg") : "",
+        customerAddress: val("custAddress"), items, sub, discount: T.disc, shipping: T.ship, zone: T.zone?.name || "", coupon: activeCoupon?.code || "", total: T.total, paid: T.after, aff: val("custAff").toUpperCase(), wrap: T.wrap > 0 || !!(feat("giftWrap") && document.getElementById("wrapOn")?.checked), giftMsg: feat("giftWrap") && document.getElementById("wrapOn")?.checked ? val("wrapMsg") : "",
         status: "جديد", memberCode: m?.code || "", rewardId: reward && sub >= db.rules.rewardMinOrder ? reward.id : null });
       saveDb(); cart = []; activeDiscountPct = 0; activeRewardId = null; activeCoupon = null; persistCart();
       e.target.reset(); toggleCart(false); renderStorefront();
@@ -1762,6 +1804,7 @@
           <div class="stat-box"><div class="stat-label">طلبات متسلّمة</div><div class="stat-val">${done.length}</div></div>
           <div class="stat-box"><div class="stat-label">متوسط الطلب</div><div class="stat-val">${ok.length ? Math.round(sum(ok) / ok.length) : 0}</div></div>
           <div class="stat-box"><div class="stat-label">نقاط ولاء مستحقة على المتجر</div><div class="stat-val">${liab}</div><div style="font-size:.74rem;color:var(--ink-muted);">تقريباً ${liabVal}% كخصومات محتملة من قيمة طلب</div></div></div>
+        ${profitHtml(done)}
         <strong>الأكثر مبيعاً:</strong><div>${top.join("<br>") || "لا يوجد بعد"}</div>
         <div style="margin-top:12px;"><strong>منتجات قربت تخلص:</strong><div>${db.products.filter(p => p.stock <= db.rules.lowStockAt).map(p => esc(p.name) + " (" + p.stock + ")").join("<br>") || "لا يوجد"}</div></div>`;
     }
@@ -1867,7 +1910,7 @@
       document.getElementById("prodSalePrice").value = p ? p.salePrice : 0;
       document.getElementById("prodStock").value = p ? p.stock : 10;
       document.getElementById("prodDesc").value = p ? p.description : "";
-      document.getElementById("prodImgUrl").value = ""; document.getElementById("prodSaleEnd").value = p?.saleEnd || "";
+      document.getElementById("prodImgUrl").value = ""; document.getElementById("prodCost").value = (p && db.costs?.[p.id]) || ""; document.getElementById("prodSaleEnd").value = p?.saleEnd || "";
       prodImgs = p ? [...prodImages(p)] : [];
       prodOpts = p ? JSON.parse(JSON.stringify(p.options || [])) : [];
       renderProdImgs(); renderOptGroups();
@@ -1942,6 +1985,7 @@
         description: document.getElementById("prodDesc").value.trim(),
         images: [...prodImgs], image: prodImgs[0] || "", options, saleEnd: document.getElementById("prodSaleEnd")?.value || "", created: (db.products.find(x => x.id === id) || {}).created || Date.now()
       };
+      (db.costs ||= {})[obj.id] = Number(document.getElementById("prodCost").value) || 0;
       const backup = JSON.stringify(db.products);
       if (id) { const idx = db.products.findIndex(x => x.id === id); if (idx !== -1) db.products[idx] = obj; }
       else db.products.unshift(obj);
@@ -2020,7 +2064,7 @@
       document.getElementById("vipName").textContent = m.name;
       document.getElementById("vipCode").textContent = m.code;
       document.getElementById("vipPoints").textContent = m.points;
-      document.getElementById("vipStamps").textContent = m.stamps + "/" + r.stampsToReward;
+      document.getElementById("vipStamps").textContent = m.stamps; document.getElementById("vipStampsNeed").textContent = r.stampsToReward;
       const t = tier(m), nextAt = m.spent < r.silverFrom ? r.silverFrom : m.spent < r.goldFrom ? r.goldFrom : 0;
       const pct = nextAt ? Math.min(100, Math.round(m.spent / nextAt * 100)) : 100;
       document.getElementById("vipTier").innerHTML = feat("tiers") ? `المستوى ${t.name}${t.mult > 1 ? ` (نقاط ×${t.mult})` : ""}${nextAt ? ` — باقي ${nextAt - m.spent} ${db.settings.currency} للمستوى التالي` : " — أعلى مستوى"}<div style="background:rgba(255,255,255,.25);border-radius:8px;height:7px;margin-top:5px;"><div style="background:#fff;height:7px;border-radius:8px;width:${pct}%"></div></div>` : "";
@@ -2234,7 +2278,7 @@
       const list = db.loyalty.members.filter(m => !q || (m.name + m.code + m.phone).toLowerCase().includes(q));
       document.getElementById("loyCashierList").innerHTML = `<table><thead><tr><th>الكود</th><th>الاسم</th><th>النقاط</th><th>الأختام</th><th>إجراء</th></tr></thead><tbody>` +
         list.map(m => `<tr><td><strong>${m.code}</strong></td><td>${esc(m.name)}</td><td>${m.points}</td><td>${m.stamps}/6</td>
-          <td><button class="btn-purple" style="padding:5px 10px;font-size:0.78rem;" onclick="addInvoicePoints('${m.code}')">+ فاتورة (+50)</button></td></tr>`).join("") + `</tbody></table>`;
+          <td><button class="btn-purple" style="padding:5px 10px;font-size:0.78rem;" onclick="addInvoicePoints('${m.code}')">+ فاتورة</button></td></tr>`).join("") + `</tbody></table>`;
     }
     function addInvoicePoints(code) { const m = db.loyalty.members.find(x => x.code === code); if (m) { m.points += 50; m.lastVisitDays = 0; saveDb(); renderLoyCashier(); toast("تم إضافة 50 نقطة"); } }
     function addWheelSlice() { db.loyalty.wheel.push({ text: "جائزة", color: "#7c3aed", type: "points", value: 10 }); renderAdminLoyalty(); }
@@ -2353,7 +2397,7 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
   const sb = window.supabase.createClient("https://hnoesuajkphbgtxbirgg.supabase.co", "sb_publishable_ZaOzexuCx3p_fLA0DGUlgg_gd5EdU5B");
   let admin = false, ready = false, timer = null;
   const PUB = ["settings", "categories", "products", "social", "features", "rules", "shippingZones", "quiz"];
-  const PRIV = ["restock", "orders", "coupons", "staff", "ledger", "notif"];
+  const PRIV = ["costs", "marketers", "restock", "orders", "coupons", "staff", "ledger", "notif"];
   const must = r => { if (r.error) throw r.error; return r.data; };
   const clean = (v, n = 200) => String(v ?? "").replace(/[<>"'`\\]/g, "").slice(0, n);
   const say = t => { const e = document.getElementById("cloudState"); if (e) e.textContent = t; };
@@ -2378,7 +2422,7 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
     const priv = {}; PRIV.forEach(k => priv[k] = db[k]); priv.loyalty = db.loyalty;
     must(await sb.from("store_private").upsert({ id: 1, data: priv }));
     const lc = await sb.from("loyalty_config").upsert({ id: 1, data: { features: db.features, rules: db.rules, wheel: db.loyalty.wheel, quiz: db.quiz } });
-    pub.loyaltyReady = !lc.error;
+    pub.loyaltyReady = !lc.error; pub.extrasReady = !(await sb.rpc("extras_ready")).error;
     must(await sb.from("store_public").upsert({ id: 1, data: pub }));
     persist(db);
     localStorage.removeItem("ms_dirty"); say("آخر مزامنة: " + new Date().toLocaleTimeString("ar-EG"));
@@ -2415,10 +2459,12 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
         let m = db.loyalty.members.find(x => normPhone(x.phone) === phone);
         if (!m && phone && feat("loyaltyOn")) m = newMember(clean(o.customerName, 60), phone);
         const rw = sub >= db.rules.rewardMinOrder && !db.orders.some(x => x.rewardId === o.rewardId) && m?.rewards?.find(x => x.id === o.rewardId && x.used);
-        const off = rw ? Math.round(sub * Math.min(rw.discount, db.rules.maxDiscountPct) / 100) : 0;
+        const cp = db.coupons.find(c => c.code === o.coupon && (!c.end || new Date(c.end + "T23:59:59") >= new Date(row.created_at)) && (!c.max || (c.used || 0) < c.max) && sub >= (c.min || 0));
+        if (cp) cp.used = (cp.used || 0) + 1;
+        const off = Math.min(Math.round(sub * db.rules.maxDiscountPct / 100), (rw ? Math.round(sub * rw.discount / 100) : 0) + (cp ? (cp.type === "pct" ? Math.round(sub * cp.value / 100) : cp.value) : 0));
         db.orders.unshift({ id: "in_" + row.id, orderNumber: clean(o.orderNumber, 20), date: row.created_at, customerName: clean(o.customerName, 60),
           customerPhone: clean(o.customerPhone, 20), customerAddress: clean(o.customerAddress), items, sub, discount: off, shipping: ship,
-          zone: zone?.name || "", coupon: "", total: sub - off + ship + (o.wrap ? db.rules.wrapFee : 0), paid: sub - off, wrap: !!o.wrap, giftMsg: clean(o.giftMsg, 150), status: "جديد", memberCode: m?.code || "", rewardId: rw ? rw.id : null });
+          zone: zone?.name || "", coupon: cp?.code || "", total: sub - off + ship + (o.wrap ? db.rules.wrapFee : 0), paid: sub - off, aff: clean(o.aff, 20).toUpperCase(), wrap: !!o.wrap, giftMsg: clean(o.giftMsg, 150), status: "جديد", memberCode: m?.code || "", rewardId: rw ? rw.id : null });
       }
     }
     if (rows.length) {
@@ -2534,6 +2580,25 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
       order(e);
       if (id && db.orders[0]?.id !== before && db.orders[0].rewardId === id) update("loyalty_use_reward", { p_reward: id });
     };
+    applyCoupon = async function () {
+      const code = el("couponInput").value.trim(); activeCoupon = null;
+      if (code) {
+        const sub = cart.reduce((a, i) => a + lineInfo(i).price * i.qty, 0), c = await call("check_coupon", { p_code: code, p_sub: sub });
+        if (c) { db.coupons = [c]; activeCoupon = c; toast("تم تطبيق الكود"); }
+      }
+      renderCartDrawer();
+    };
+    let ch = { count: 0, total: 0, claimed: [] };
+    const sync = async claim => {
+      if (!tok()) return;
+      const r = await sb.rpc("loyalty_sync", { p_token: tok(), p_claim: claim || "" }); if (r.error || !r.data) return;
+      ch = r.data; take(ch.member); if (!el("loyaltyModal").classList.contains("hidden")) renderMember();
+    };
+    chProgress = (m, c) => c.money ? Number(ch.total) : ch.count;
+    const chHtml = challengesHtml;
+    challengesHtml = m => { m.challenges = Object.fromEntries(ch.claimed.map(k => [k, monthKey()])); return chHtml(m); };
+    claimChallenge = async id => { await sync(id); renderProfile(); };
+    sync();
     el("custRefBox")?.classList.add("hidden");
     if (tok()) sb.rpc("loyalty_me", { p_token: tok() }).then(r => { if (r.data) { take(r.data); if (!el("loyaltyModal").classList.contains("hidden")) renderMember(); } });
     renderStorefront();
@@ -2548,6 +2613,59 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
       if (!r.error) { await members(); persist(db); }
     });
   };
+  /* فاتورة من المحل: النقط بتتحسب على السيرفر من قيمة الشراء */
+  addInvoicePoints = function (code) {
+    const m = db.loyalty.members.find(x => x.code === code); if (!m) return;
+    if (!admin) return toast("ادخل السحابة من الإعدادات الأول");
+    const paid = Number(String(prompt("قيمة الشراء كام بالجنيه؟") || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)));
+    if (!(paid > 0 && paid <= 100000) || !confirm(`تسجيل فاتورة ${paid} للعميل ${m.name}؟`)) return;
+    enqueue(async () => {
+      const r = await sb.rpc("admin_invoice", { p_phone: m.phone, p_paid: paid });
+      if (r.error) return toast(r.error.message);
+      await members(); persist(db); renderLoyCashier(); toast("اتضاف " + r.data + " نقطة");
+    });
+  };
+  /* الإدارة: المالك بإيميل وكلمة سر سوبابيس. الموظف بيدخل على جهاز المالك داخل السحابة عليه */
+  const localLogin = handleAdminLogin;
+  handleAdminLogin = async function (e) {
+    e.preventDefault();
+    const user = document.getElementById("adminUserInput").value.trim(), pass = document.getElementById("adminPasswordInput").value;
+    if (!user.includes("@")) {
+      if (user && await checkAdmin()) return localLogin(e);
+      return toast(user ? "المالك لازم يدخل السحابة على الجهاز ده الأول" : "اكتب إيميل المالك أو اسم الموظف");
+    }
+    const r = await sb.auth.signInWithPassword({ email: user, password: pass });
+    if (r.error || !await checkAdmin()) return toast("الإيميل أو كلمة السر غير صحيحة");
+    staffId = "owner"; isAdminUnlocked = true; document.getElementById("adminPasswordInput").value = "";
+    document.getElementById("adminLoginModal").classList.add("hidden");
+    enterAdmin();
+    enqueue(async () => { if (localStorage.getItem("ms_dirty")) { ready = true; await push(); await importInbox(); } else await pull(); });
+  };
+  document.getElementById("adminUserInput").placeholder = "إيميل المالك أو اسم الموظف";
+  /* التقييمات: بتظهر بعد موافقتك */
+  const view = openQuickView;
+  openQuickView = async function (pid) {
+    view(pid); if (!feat("reviews")) return;
+    const r = await sb.from("product_reviews").select("*").eq("product_id", pid).eq("approved", true); if (r.error) return;
+    document.getElementById("rvBox")?.remove();
+    const d = document.createElement("div"); d.id = "rvBox"; d.style.marginTop = "14px";
+    d.innerHTML = `<b>التقييمات</b>${(r.data || []).map(x => `<div style="font-size:.86rem;margin:6px 0;">${"★".repeat(x.stars)} <b>${esc(x.name)}</b> ${esc(x.body)}</div>`).join("") || "<p>لسه مفيش تقييمات.</p>"}
+      ${localStorage.getItem("ms_tok") ? `<div style="display:flex;gap:6px;"><select id="rvStars" class="select-field" style="width:auto;">${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${n} ★</option>`).join("")}</select><input id="rvBody" class="input-field" maxlength="300" placeholder="رأيك في المنتج"><button class="btn-outline" onclick="sendReview('${pid}')">إرسال</button></div>` : "<p style=\"font-size:.8rem;\">سجل دخولك في «نقاطي» عشان تقيّم.</p>"}`;
+    document.getElementById("quickViewBody").appendChild(d);
+  };
+  window.sendReview = async pid => {
+    const r = await sb.rpc("add_review", { p_token: localStorage.getItem("ms_tok"), p_product: pid, p_stars: Number(document.getElementById("rvStars").value), p_body: document.getElementById("rvBody").value });
+    toast(r.error ? r.error.message : "شكراً! هيظهر بعد المراجعة");
+  };
+  const reports = renderReports;
+  renderReports = async function () {
+    reports(); if (!admin) return;
+    const r = await sb.from("product_reviews").select("*").eq("approved", false); if (r.error || !r.data?.length) return;
+    const d = document.createElement("div");
+    d.innerHTML = "<b>تقييمات مستنية موافقتك</b>" + r.data.map(x => `<div class="admin-list-item"><span>${x.stars}★ ${esc(x.name)}: ${esc(x.body)} — ${esc(db.products.find(p => p.id === x.product_id)?.name || "")}</span><span><button class="btn-outline" onclick="modReview(${x.id},true)">موافقة</button> <button class="btn-danger-soft" onclick="modReview(${x.id},false)">حذف</button></span></div>`).join("");
+    document.getElementById("adminTab-reports").appendChild(d);
+  };
+  window.modReview = async (id, ok) => { const t = sb.from("product_reviews"); await (ok ? t.update({ approved: true }) : t.delete()).eq("id", id); renderReports(); };
   window.resetCustomerPin = async function () {
     const v = document.getElementById("rpPhone").value, m = db.loyalty.members.find(x => normPhone(x.phone) === normPhone(v));
     if (!admin || !m) return toast(admin ? "مفيش عميل بالرقم ده" : "ادخل السحابة الأول");
@@ -2565,7 +2683,7 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
     if (pub) {
       applyPublic(pub.data);
       /* الولاء والأكواد محتاجين دوال على السيرفر: مقفولين للعميل لحد المرحلة الجاية */
-      db.features.coupons = false; db.features.challenges = false; db.features.expiry = false;
+      if (!pub.data.extrasReady) { db.features.coupons = false; db.features.challenges = false; db.features.expiry = false; }
       db.features.loyaltyOn = !!pub.data.loyaltyReady && db.features.loyaltyOn !== false;
       if (db.features.loyaltyOn) customer();
       cart = cart.filter(i => db.products.some(p => p.id === i.id));
