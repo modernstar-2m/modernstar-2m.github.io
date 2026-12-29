@@ -1476,6 +1476,7 @@
     function toolsHtml() {
       const link = location.protocol.startsWith("http") ? location.href.split("#")[0] : "https://lumirastare-hash.github.io/store/";
       return `<h3 style="font-weight:800;margin:14px 0 8px;">إعادة ضبط كلمة سر عميل</h3><input id="rpPhone" class="input-field" inputmode="tel" placeholder="موبايل العميل"><button class="btn-outline" style="margin:6px 0;" onclick="resetCustomerPin()">إعادة ضبط</button>
+      <h3 style="font-weight:800;margin:14px 0 8px;">الأقسام اللي عليها مميزات (نقط وخصم)</h3>${db.categories.map((c, i) => `<label class="admin-list-item" style="margin:0 0 4px;"><span>${esc(c.name)}</span><input type="checkbox" ${c.noPerks ? "" : "checked"} onchange="db.categories[${i}].noPerks=!this.checked;saveDb()"></label>`).join("")}
       <h3 style="font-weight:800;margin:14px 0 8px;">كود QR للمتجر</h3><input id="qrLink" class="input-field" dir="ltr" value="${esc(link)}"><button class="btn-outline" style="margin-top:6px;" onclick="makeQr()">اعرض الكود</button><div id="qrBox" style="margin-top:10px;background:#fff;padding:12px;width:max-content;"></div>
         <h3 style="font-weight:800;margin:14px 0 8px;">أسئلة المسابقة</h3><p style="font-size:.78rem;">كل سطر: السؤال | الإجابة الصح | إجابة غلط | إجابة غلط</p>
         <textarea id="quizText" rows="6" class="textarea-field">${esc(db.quiz.map(q => [q.q, ...q.options].join(" | ")).join("\n"))}</textarea><button class="btn-primary" onclick="saveQuiz()">حفظ الأسئلة</button>`;
@@ -1539,10 +1540,13 @@
 
     /* السلة والطلبات */
     let activeCoupon = null;
+    const perks = id => { const p = db.products.find(x => x.id === id); return !!p && !db.categories.find(c => c.id === p.categoryId)?.noPerks; };
+    const perkShare = items => { const all = items.reduce((a, i) => a + i.price * i.qty, 0); return all ? items.filter(i => perks(i.id)).reduce((a, i) => a + i.price * i.qty, 0) / all : 0; };
     function calcTotals(sub) {
-      const r = db.rules; let pct = sub >= r.rewardMinOrder ? (activeDiscountPct || 0) : 0, amt = 0;
+      const r = db.rules; const el = cart.length ? cart.filter(i => perks(i.id)).reduce((a, i) => a + (lineInfo(i)?.price || 0) * i.qty, 0) : sub;
+      let pct = el >= r.rewardMinOrder ? (activeDiscountPct || 0) : 0, amt = 0;
       if (activeCoupon) { amt += activeCoupon.type === "pct" ? Math.round(sub * activeCoupon.value / 100) : Math.min(activeCoupon.value, sub); }
-      let disc = Math.round(sub * pct / 100) + amt;
+      let disc = Math.round(el * pct / 100) + amt;
       const cap = Math.round(sub * r.maxDiscountPct / 100);
       const capped = disc > cap; if (capped) disc = cap;
       const after = sub - disc;
@@ -1854,7 +1858,8 @@
       return feat("multiplier") && (db.rules.multiplierDays || []).includes(d) ? db.rules.multiplierValue : 1;
     }
     function awardOrder(o, m) {
-      const r = db.rules, paid = o.paid ?? o.total;
+      const r = db.rules, paid = Math.round((o.paid ?? o.total) * perkShare(o.items || []) * 100) / 100;
+      if (!paid) { o.pointsAwarded = true; o.award = null; return; }
       o.pointsAwarded = true; o.award = { points: 0, spent: paid, stamp: false, ref: 0 };
       m.spent += paid; m.orders = (m.orders || 0) + 1; m.lastVisitDays = 0; m.lastOrderAt = Date.now();
       if (feat("loyaltyOn") && paid >= r.minOrderForPoints) {
@@ -2424,7 +2429,7 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
     const lc = await sb.from("loyalty_config").upsert({ id: 1, data: { features: db.features, rules: db.rules, wheel: db.loyalty.wheel, quiz: db.quiz } });
     pub.loyaltyReady = !lc.error; pub.extrasReady = !(await sb.rpc("extras_ready")).error;
     must(await sb.from("store_public").upsert({ id: 1, data: pub }));
-    persist(db);
+if (db.orders.length) await sb.from("order_status").upsert(db.orders.slice(0, 500).map(o => ({ order_number: o.orderNumber, status: o.status })));
     localStorage.removeItem("ms_dirty"); say("آخر مزامنة: " + new Date().toLocaleTimeString("ar-EG"));
   }
   function applyPublic(d) {
@@ -2434,6 +2439,13 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
     if (d.wheel) db.loyalty.wheel = d.wheel;
   }
   /* طلبات العملاء جاية من برّه: بنعيد بناءها وحساب السعر من منتجاتنا */
+  /* كميات المخزن من ملف المبيعات */
+  async function posStock() {
+    const r = await sb.from("stock_set").select("*"); if (r.error || !r.data.length) return;
+    const k = t => arNorm(String(t).trim().replace(/\s+/g, " "));
+    r.data.forEach(x => db.products.filter(p => k(p.name) === k(x.name)).forEach(p => { p.stock = x.qty; if (x.price > 0) { p.originalPrice = Number(x.price); p.salePrice = 0; } }));
+    await push(); await sb.from("stock_set").delete().in("name", r.data.map(x => x.name)); redraw();
+  }
   async function importInbox() {
     const rows = must(await sb.from("orders_inbox").select("*").order("created_at"));
     if (rows.length) await members();
@@ -2472,6 +2484,7 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
       must(await sb.from("orders_inbox").delete().in("id", rows.map(r => r.id)));
       redraw(); toast("وصل " + rows.length + " طلب جديد");
     }
+    await posStock();
   }
   async function pull() {
     const pub = must(await sb.from("store_public").select("data").eq("id", 1).maybeSingle());
@@ -2609,7 +2622,7 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
     const o = db.orders.find(x => x.id === id);
     if (!admin || !o || o.status !== st) return;
     enqueue(async () => {
-      const r = await sb.rpc("admin_order_status", { p_order: o.id, p_phone: normPhone(o.customerPhone), p_name: o.customerName, p_paid: o.paid ?? o.total, p_status: st });
+      const r = await sb.rpc("admin_order_status", { p_order: o.id, p_phone: normPhone(o.customerPhone), p_name: o.customerName, p_paid: Math.round((o.paid ?? o.total) * perkShare(o.items || []) * 100) / 100, p_status: st === "تم التسليم" && !perkShare(o.items || []) ? "بدون مميزات" : st });
       if (!r.error) { await members(); persist(db); }
     });
   };
@@ -2666,6 +2679,31 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
     document.getElementById("adminTab-reports").appendChild(d);
   };
   window.modReview = async (id, ok) => { const t = sb.from("product_reviews"); await (ok ? t.update({ approved: true }) : t.delete()).eq("id", id); renderReports(); };
+  /* تتبع الطلب: الحالة الحقيقية من السيرفر */
+  handleTrackOrder = async function (e) {
+    e.preventDefault();
+    const num = document.getElementById("trackOrderInput").value.trim().toUpperCase(), box = document.getElementById("trackOrderResult");
+    const o = db.orders.find(x => (x.orderNumber || "").toUpperCase() === num), r = await sb.rpc("track_order", { p_num: num });
+    const st = (!r.error && r.data) || o?.status;
+    box.innerHTML = st ? `<div style="padding:12px;background:var(--bg-page);border-radius:10px;"><strong>الطلب: ${esc(num)}</strong><br>الحالة: <strong>${esc(st)}</strong>${o ? `<br>الإجمالي: ${o.total} ${db.settings.currency}` : ""}</div>` : `<div style="color:var(--danger);font-weight:700;">لم يتم العثور على الطلب.</div>`;
+  };
+  /* ربط بوت تليجرام: المفتاح بيتحفظ على السيرفر بس */
+  const tools = toolsHtml;
+  toolsHtml = () => tools() + `<h3 style="font-weight:800;margin:14px 0 8px;">تنبيهات تليجرام</h3><input id="tgToken" class="input-field" dir="ltr" type="password" placeholder="مفتاح البوت من BotFather"><button class="btn-outline" style="margin:6px 0;" onclick="tgFindChat()">هات رقمي</button><input id="tgChat" class="input-field" dir="ltr" placeholder="رقم المحادثة"><button class="btn-primary" style="margin-top:6px;" onclick="tgSave()">حفظ وتجربة</button>`;
+  const tgVal = id => document.getElementById(id).value.trim();
+  window.tgFindChat = async () => {
+    try {
+      const j = await (await fetch(`https://api.telegram.org/bot${tgVal("tgToken")}/getUpdates`)).json(), m = (j.result || []).map(u => u.message).filter(x => x?.chat?.type === "private").pop();
+      if (!m) return toast(j.ok ? "ابعت أي رسالة للبوت الأول وجرب تاني" : "المفتاح غير صحيح");
+      document.getElementById("tgChat").value = m.chat.id; toast("تمام: " + m.chat.first_name);
+    } catch { toast("ما قدرناش نوصل لتليجرام"); }
+  };
+  window.tgSave = async () => {
+    if (!admin) return toast("ادخل السحابة الأول");
+    const r = await sb.from("bot_config").upsert({ id: 1, token: tgVal("tgToken"), chat_id: tgVal("tgChat") });
+    const t = r.error ? r : await sb.rpc("admin_bot_test");
+    toast(t.error ? "شغل كود SQL الأول" : "اتحفظ، المفروض توصلك رسالة على تليجرام");
+  };
   window.resetCustomerPin = async function () {
     const v = document.getElementById("rpPhone").value, m = db.loyalty.members.find(x => normPhone(x.phone) === normPhone(v));
     if (!admin || !m) return toast(admin ? "مفيش عميل بالرقم ده" : "ادخل السحابة الأول");
