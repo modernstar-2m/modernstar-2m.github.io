@@ -954,7 +954,7 @@
       wishlist: "المفضلة (قلب على المنتج)", quickView: "نافذة تفاصيل المنتج", bestSellers: "قسم الأكثر مبيعاً والجديد",
       offersCountdown: "قسم العروض بعداد تنازلي", coupons: "أكواد الخصم", shipping: "حساب الشحن حسب المحافظة",
       whatsappOrder: "إرسال الطلب على واتساب", cartSave: "حفظ السلة تلقائياً", priceFilter: "فلتر السعر",
-      quiz: "المسابقة الدينية", giftBuilder: "صمم هديتك", themeToggle: "زرار الوضع الليلي للعميل", langToggle: "زرار اللغة للعميل", suggestDesc: "زرار اقترح وصف", maintenance: "وضع الصيانة (يقفل المتجر مؤقتاً)", simpleMode: "الوضع البسيط (يخفي الزيادات)", sectionTrust: "شريط الثقة", sectionOffers: "قسم العروض", sectionBest: "قسم الأكثر مبيعاً", sectionRecent: "قسم شوفتها قريب", sectionGift: "زرار صمم هديتك في الواجهة", waFloat: "زرار واتساب العايم", reviews: "تقييمات المنتجات", giftWrap: "تغليف هدية برسالة", restock: "بلغني لما المنتج يرجع", stockBadge: "تنبيه \"باقي قطع قليلة\"",
+      quiz: "المسابقة الدينية", giftBuilder: "صمم هديتك", prizes: "جوايز القفل بالنقاط", themeToggle: "زرار الوضع الليلي للعميل", langToggle: "زرار اللغة للعميل", suggestDesc: "زرار اقترح وصف", maintenance: "وضع الصيانة (يقفل المتجر مؤقتاً)", simpleMode: "الوضع البسيط (يخفي الزيادات)", sectionTrust: "شريط الثقة", sectionOffers: "قسم العروض", sectionBest: "قسم الأكثر مبيعاً", sectionRecent: "قسم شوفتها قريب", sectionGift: "زرار صمم هديتك في الواجهة", waFloat: "زرار واتساب العايم", reviews: "تقييمات المنتجات", giftWrap: "تغليف هدية برسالة", restock: "بلغني لما المنتج يرجع", stockBadge: "تنبيه \"باقي قطع قليلة\"",
       loyaltyOn: "نظام الولاء كله", wheel: "عجلة الحظ", stamps: "كارت الأختام", tiers: "المستويات (أساسي/فضي/ذهبي)",
       referral: "الإحالة (جيب صاحبك)", birthday: "هدية عيد الميلاد", signup: "مكافأة التسجيل", expiry: "انتهاء صلاحية النقاط",
       multiplier: "مضاعفة النقاط في أيام معينة", challenges: "التحديات", redeem: "استبدال النقاط بخصم"
@@ -975,7 +975,7 @@
         stampsToReward: 6, stampsRewardPct: 10, maxDiscountPct: 30, minOrderForPoints: 0,
         reviewPoints: 5, multiplierDays: [], multiplierValue: 2, minOrder: 0, freeShippingFrom: 1000,
         lowStockAt: 3, spinsPerDay: 1, redeemMinSpent: 300, rewardMinOrder: 300,
-        wrapFee: 25, quizPoints: 10, wheelSeconds: 5, notifBirthdayDays: 3, notifOccasionDays: 5, notifExpiryDays: 14, notifDormantDays: 60, notifCooldownDays: 30
+        wrapFee: 25, eventRemindDays: 5, prizeMinSpent: 300, quizPoints: 10, wheelSeconds: 5, notifBirthdayDays: 3, notifOccasionDays: 5, notifExpiryDays: 14, notifDormantDays: 60, notifCooldownDays: 30
       };
     }
     function defaultFeatures() { const f = {}; Object.keys(FEATURES).forEach(k => f[k] = true); f.expiry = false; f.maintenance = false; f.simpleMode = false; f.reviews = true; f.reviewPoints = false; return f; }
@@ -1700,7 +1700,7 @@
       silverFrom: ["الفضي يبدأ من إنفاق", ""], goldFrom: ["الذهبي يبدأ من إنفاق", ""], silverMult: ["مضاعف الفضي", "1.25 = 25% زيادة"], goldMult: ["مضاعف الذهبي", ""],
       stampsToReward: ["أختام الجائزة", ""], stampsRewardPct: ["خصم كارت الأختام %", ""], maxDiscountPct: ["أقصى خصم إجمالي %", "حماية لهامش ربحك"],
       minOrderForPoints: ["أقل طلب يكسب نقاط", "0 = بدون حد"], multiplierValue: ["مضاعف الأيام الخاصة", "2 = ضعف النقاط"],
-      minOrder: ["أقل قيمة طلب", "0 = بدون حد"], freeShippingFrom: ["شحن مجاني من", "0 = معطل"], lowStockAt: ["تنبيه \"باقي قليل\" عند", "عدد القطع"], spinsPerDay: ["لفات العجلة في اليوم", ""], redeemMinSpent: ["لا استبدال قبل مشتريات بقيمة", "إجمالي طلبات العميل المتسلّمة"], rewardMinOrder: ["أقل طلب لاستخدام أي جايزة", "نقط العجلة والمسابقة ما تتصرفش من غير شراء"], wrapFee: ["سعر تغليف الهدية", "بالجنيه، 0 = مجاني"], quizPoints: ["نقاط الإجابة الصحيحة", "سؤال واحد كل يوم"], wheelSeconds: ["مدة دوران العجلة (ثواني)", ""]
+      minOrder: ["أقل قيمة طلب", "0 = بدون حد"], freeShippingFrom: ["شحن مجاني من", "0 = معطل"], lowStockAt: ["تنبيه \"باقي قليل\" عند", "عدد القطع"], spinsPerDay: ["لفات العجلة في اليوم", ""], redeemMinSpent: ["لا استبدال قبل مشتريات بقيمة", "إجمالي طلبات العميل المتسلّمة"], rewardMinOrder: ["أقل طلب لاستخدام أي جايزة", "نقط العجلة والمسابقة ما تتصرفش من غير شراء"], wrapFee: ["سعر تغليف الهدية", "بالجنيه، 0 = مجاني"], eventRemindDays: ["ذكّر بالمناسبة قبلها بـ (يوم)", ""], prizeMinSpent: ["جوايز القفل بعد مشتريات", "بالجنيه"], quizPoints: ["نقاط الإجابة الصحيحة", "سؤال واحد كل يوم"], wheelSeconds: ["مدة دوران العجلة (ثواني)", ""]
     };
     function renderFeatureToggles() {
       document.getElementById("featureToggles").innerHTML = Object.entries(FEATURES).map(([k, l]) =>
@@ -2401,7 +2401,7 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
   if (!window.supabase) return;
   const sb = window.supabase.createClient("https://hnoesuajkphbgtxbirgg.supabase.co", "sb_publishable_ZaOzexuCx3p_fLA0DGUlgg_gd5EdU5B");
   let admin = false, ready = false, timer = null;
-  const PUB = ["settings", "categories", "products", "social", "features", "rules", "shippingZones", "quiz"];
+  const PUB = ["settings", "categories", "products", "social", "features", "rules", "shippingZones", "quiz", "prizes"];
   const PRIV = ["costs", "marketers", "restock", "orders", "coupons", "staff", "ledger", "notif"];
   const must = r => { if (r.error) throw r.error; return r.data; };
   const clean = (v, n = 200) => String(v ?? "").replace(/[<>"'`\\]/g, "").slice(0, n);
@@ -2426,7 +2426,7 @@ const dd = daysToOccasion(m) ?? 99, cls = dd < 0 ? "badge-red" : dd <= 7 ? "badg
     pub.wheel = db.loyalty.wheel;
     const priv = {}; PRIV.forEach(k => priv[k] = db[k]); priv.loyalty = db.loyalty;
     must(await sb.from("store_private").upsert({ id: 1, data: priv }));
-    const lc = await sb.from("loyalty_config").upsert({ id: 1, data: { features: db.features, rules: db.rules, wheel: db.loyalty.wheel, quiz: db.quiz } });
+    const lc = await sb.from("loyalty_config").upsert({ id: 1, data: { features: db.features, rules: db.rules, wheel: db.loyalty.wheel, quiz: db.quiz, prizes: db.prizes || [] } });
     pub.loyaltyReady = !lc.error; pub.extrasReady = !(await sb.rpc("extras_ready")).error;
     must(await sb.from("store_public").upsert({ id: 1, data: pub }));
 if (db.orders.length) await sb.from("order_status").upsert(db.orders.slice(0, 500).map(o => ({ order_number: o.orderNumber, status: o.status })));
@@ -2443,6 +2443,7 @@ if (db.orders.length) await sb.from("order_status").upsert(db.orders.slice(0, 50
   async function posStock() {
     const r = await sb.from("stock_set").select("*"); if (r.error || !r.data.length) return;
     const k = t => arNorm(String(t).trim().replace(/\s+/g, " "));
+    r.data.filter(x => x.publish && !db.products.some(p => k(p.name) === k(x.name))).forEach(x => db.products.unshift({ id: "p_" + Date.now() + Math.floor(Math.random() * 999), name: x.name, categoryId: db.categories[0]?.id || "", originalPrice: Number(x.price) || 0, salePrice: 0, stock: x.qty, description: "", images: [], image: "", options: [], created: Date.now() }));
     r.data.forEach(x => db.products.filter(p => k(p.name) === k(x.name)).forEach(p => { p.stock = x.qty; if (x.price > 0) { p.originalPrice = Number(x.price); p.salePrice = 0; } }));
     await push(); await sb.from("stock_set").delete().in("name", r.data.map(x => x.name)); redraw();
   }
@@ -2611,6 +2612,34 @@ if (db.orders.length) await sb.from("order_status").upsert(db.orders.slice(0, 50
     const chHtml = challengesHtml;
     challengesHtml = m => { m.challenges = Object.fromEntries(ch.claimed.map(k => [k, monthKey()])); return chHtml(m); };
     claimChallenge = async id => { await sync(id); renderProfile(); };
+    /* مناسبات العميل */
+    const evCall = async (add, del) => { const d = await call("loyalty_events", { p_token: tok(), p_add: add || null, p_del: del || 0 }); if (d) drawEvents(d); };
+    function drawEvents(list) {
+      const box = el("evBox"); if (!box) return;
+      box.innerHTML = list.map(e => { const d = daysToYearly(e.day); return `<div style="display:flex;justify-content:space-between;margin:6px 0;"><span>${esc(e.name)} ${e.who ? "— " + esc(e.who) : ""}<br><small>${e.day.slice(5)} ${d <= db.rules.eventRemindDays ? "🎁 قربت!" : ""}</small></span><button class="btn-danger-soft" onclick="delEvent(${e.id})">×</button></div>`; }).join("") || "<p>ضيف مناسباتك ونفكرك بيها.</p>";
+    }
+    window.delEvent = id => evCall(null, id);
+    window.addEvent = () => { const name = el("evName").value.trim(), day = el("evDay").value; if (!name || !day) return toast("اكتب المناسبة وتاريخها"); evCall({ name, day, who: el("evWho").value }); el("evName").value = ""; };
+    const prof = renderProfile;
+    renderProfile = function () {
+      prof(); el("pfOcc")?.parentElement.querySelectorAll("#pfOcc, #pfOccDate, #pfInt, [onclick='saveOccasion()']").forEach(x => x.style.display = "none");
+      el("custLoyPanel-profile").insertAdjacentHTML("beforeend", `<div style="background:#fff;border-radius:14px;padding:14px;margin-top:12px;"><b>كل مناسباتك السعيدة</b><input id="evName" class="input-field" placeholder="المناسبة: عيد ميلاد ابني..." style="margin:6px 0;"><input id="evWho" class="input-field" placeholder="الهدية لمين؟" style="margin-bottom:6px;"><input id="evDay" type="date" class="input-field" style="margin-bottom:6px;"><button class="btn-purple" onclick="addEvent()">+ إضافة</button><div id="evBox"></div></div>`);
+      evCall();
+    };
+    /* جوايز القفل */
+    if (feat("prizes") && (db.prizes || []).length) {
+      el("custLoyTab-quiz").insertAdjacentHTML("afterend", '<button id="custLoyTab-prizes" class="loyalty-subtab-btn">🔒 جوايز بالنقاط</button>');
+      el("custLoyPanel-quiz").insertAdjacentHTML("afterend", '<div id="custLoyPanel-prizes" class="hidden"></div>');
+      const show = () => {
+        const m = me(); if (!m) return;
+        el("custLoyPanel-prizes").innerHTML = db.prizes.map(z => { const p = db.products.find(x => x.id === z.pid); if (!p || p.stock < 1) return ""; const open = m.points >= z.points;
+          return `<div style="background:#fff;border-radius:14px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center;"><div style="position:relative;"><img src="${esc(prodImages(p)[0] || placeholder(p.name))}" style="width:72px;height:72px;object-fit:cover;border-radius:10px;${open ? "" : "filter:grayscale(1) brightness(.55);"}">${open ? "" : '<span style="position:absolute;inset:0;display:grid;place-items:center;font-size:1.6rem;">🔒</span>'}</div><div style="flex:1;"><b>${esc(p.name)}</b><div style="font-size:.8rem;">${z.points} نقطة${open ? " — اتفتحت! 🎉" : " — باقيلك " + (z.points - m.points)}</div><div style="background:#eee;height:7px;border-radius:8px;"><div style="height:7px;border-radius:8px;background:var(--loy-primary);width:${Math.min(100, m.points / z.points * 100)}%"></div></div></div>${open ? `<button class="btn-purple" onclick="claimPrize('${z.pid}')">استبدل</button>` : ""}</div>`; }).join("");
+      };
+      window.claimPrize = async pid => { if (!confirm("تستبدل نقطك بالجايزة دي؟")) return; const d = await update("loyalty_prize", { p_product: pid }, "مبروك! هنتواصل معاك للتسليم"); if (d) show(); };
+      const sw = switchCustLoyTab;
+      switchCustLoyTab = t => { sw(t); const on = t === "prizes"; el("custLoyPanel-prizes").classList.toggle("hidden", !on); el("custLoyTab-prizes").classList.toggle("active", on); if (on) show(); };
+      el("custLoyTab-prizes").onclick = () => switchCustLoyTab("prizes");
+    }
     sync();
     el("custRefBox")?.classList.add("hidden");
     if (tok()) sb.rpc("loyalty_me", { p_token: tok() }).then(r => { if (r.data) { take(r.data); if (!el("loyaltyModal").classList.contains("hidden")) renderMember(); } });
@@ -2704,6 +2733,34 @@ if (db.orders.length) await sb.from("order_status").upsert(db.orders.slice(0, 50
     const t = r.error ? r : await sb.rpc("admin_bot_test");
     toast(t.error ? "شغل كود SQL الأول" : "اتحفظ، المفروض توصلك رسالة على تليجرام");
   };
+  /* المناسبات عند الإدارة: تدخل في لوحة التنبيهات */
+  let events = [];
+  const loadEvents = async () => { const r = await sb.from("member_events").select("*"); if (!r.error) events = r.data; };
+  const notes = computeNotifications;
+  computeNotifications = function () {
+    const out = notes();
+    events.forEach(e => {
+      const m = db.loyalty.members.find(x => x.code === e.code), d = daysToYearly(e.day), ref = "ev" + e.id + new Date().getFullYear();
+      if (m && d !== null && d <= db.rules.eventRemindDays && !wasSentRecently(m.code, "occasion", ref)) out.push({ m, type: "occasion", due: d, ref, text: `أهلاً ${m.name}، ${e.name}${e.who ? " (" + e.who + ")" : ""} ${d ? "بعد " + d + " يوم" : "النهاردة"}. نجهزلك الهدية من ${db.settings.storeName}؟` });
+    });
+    return out.sort((a, b) => a.due - b.due);
+  };
+  const panel = renderNotifPanel; renderNotifPanel = async function () { if (admin) await loadEvents(); panel(); };
+  /* إعداد جوايز القفل ومتابعة الطلبات */
+  const tools2 = toolsHtml;
+  toolsHtml = () => { setTimeout(claims); return tools2() + `<h3 style="font-weight:800;margin:14px 0 8px;">جوايز القفل</h3><select id="pzProd" class="select-field">${db.products.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select><input id="pzPts" type="number" min="1" class="input-field" placeholder="عدد النقاط" style="margin:6px 0;"><button class="btn-outline" onclick="addPrize()">+ إضافة جايزة</button>
+    ${(db.prizes || []).map((z, i) => `<div class="admin-list-item"><span>${esc(db.products.find(p => p.id === z.pid)?.name || "محذوف")} — ${z.points} نقطة</span><button class="btn-danger-soft" onclick="db.prizes.splice(${i},1);saveDb();switchAdminTab('settings')">×</button></div>`).join("")}<div id="claimsBox"></div>`; };
+  window.addPrize = () => {
+    const pid = document.getElementById("pzProd").value, points = Math.floor(Number(document.getElementById("pzPts").value));
+    if (!(points > 0)) return toast("اكتب عدد النقاط");
+    db.prizes = [...(db.prizes || []).filter(z => z.pid !== pid), { pid, points }].sort((a, b) => a.points - b.points); saveDb(); switchAdminTab("settings");
+  };
+  async function claims() {
+    const box = document.getElementById("claimsBox"); if (!box || !admin) return;
+    const r = await sb.from("prize_claims").select("*").eq("status", "مطلوب"); if (r.error) return;
+    box.innerHTML = r.data.length ? "<b>جوايز مطلوب تسليمها</b>" + r.data.map(c => `<div class="admin-list-item"><span>${esc(c.product)} — ${esc(c.member)} ${esc(c.phone)}</span><span><button class="btn-outline" onclick="doPrize(${c.id},true)">اتسلمت</button> <button class="btn-danger-soft" onclick="doPrize(${c.id},false)">إلغاء</button></span></div>`).join("") : "";
+  }
+  window.doPrize = async (id, ok) => { await sb.rpc("admin_prize", { p_id: id, p_ok: ok }); claims(); };
   window.resetCustomerPin = async function () {
     const v = document.getElementById("rpPhone").value, m = db.loyalty.members.find(x => normPhone(x.phone) === normPhone(v));
     if (!admin || !m) return toast(admin ? "مفيش عميل بالرقم ده" : "ادخل السحابة الأول");
